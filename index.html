@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Look Out! - Lotería de Ciberseguridad</title>
+    
+    <!-- Preload -->
+    <link rel="preload" as="image" href="https://images4.imagebam.com/4d/d6/d3/ME1AP21P_o.png">
+
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            overflow-x: hidden;
+            background-color: #ffffff;
+            margin: 0;
+            color: #333;
+            cursor: default;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .font-display { font-family: 'Fredoka', sans-serif; }
+
+        /* --- FONDO PATRON COLOREADO (#e60565) --- */
+        .pattern-layer {
+            position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+            background-color: #ffffff;
+            opacity: 0.15;
+        }
+        .bg-pattern-official {
+            position: absolute; inset: 0;
+            background-image: url('https://images4.imagebam.com/4d/d6/d3/ME1AP21P_o.png');
+            background-repeat: repeat;
+            background-size: 1400px; 
+            animation: movePattern 60s linear infinite;
+            filter: grayscale(100%) contrast(200%);
+        }
+        .pattern-tint {
+            position: absolute; inset: 0;
+            background-color: #e60565;
+            mix-blend-mode: screen;
+        }
+        @keyframes movePattern { 0% { background-position: 0 0; } 100% { background-position: 1400px 1400px; } }
+
+        /* --- PARTICULAS ESPECTACULARES --- */
+        .particle-complex {
+            position: absolute;
+            animation: floatComplex linear infinite;
+            filter: drop-shadow(0 0 8px currentColor);
+            opacity: 0.7;
+            z-index: 1;
+        }
+        @keyframes floatComplex {
+            0% { transform: translateY(110vh) rotate(0deg) scale(0.5); opacity: 0; }
+            10% { opacity: 0.9; }
+            90% { opacity: 0.9; }
+            100% { transform: translateY(-10vh) rotate(360deg) scale(1.5); opacity: 0; }
+        }
+
+        /* --- ESTILOS GENERALES --- */
+        .img-hd {
+            image-rendering: -webkit-optimize-contrast;
+            filter: contrast(1.15) saturate(1.2) drop-shadow(0 15px 30px rgba(0,0,0,0.2));
+            transform: translateZ(0); transition: filter 0.3s ease, transform 0.3s ease;
+        }
+        .img-hd:hover { transform: scale(1.02); }
+
+        .logo-clean {
+            filter: contrast(1.1) drop-shadow(0 20px 40px rgba(0,0,0,0.2));
+            animation: floatLogo 4s ease-in-out infinite alternate;
+            mix-blend-mode: multiply;
+        }
+        @keyframes floatLogo { 0% { transform: translateY(0px) scale(1); } 100% { transform: translateY(-12px) scale(1.03); } }
+
+        .img-black {
+            filter: grayscale(100%) brightness(0) opacity(0.85);
+            mix-blend-mode: multiply;
+            transition: all 0.3s;
+        }
+        .img-black:hover { opacity: 1; transform: scale(1.02); }
+
+        /* --- NUEVOS EFECTOS DE BOTONES (JELLY & SWEEP) --- */
+        .btn-ripple {
+            position: relative; border: none; overflow: hidden; z-index: 2;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform-style: preserve-3d;
+        }
+        .btn-ripple::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            transform: skewX(-20deg); transition: 0s; z-index: 1; pointer-events: none;
+        }
+        .btn-ripple:hover {
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.3), inset 0 0 15px rgba(255,255,255,0.4);
+        }
+        .btn-ripple:hover::before {
+            left: 200%; transition: 0.7s ease-in-out;
+        }
+        .btn-ripple:active {
+            transform: scale(0.92) translateY(2px) skewX(-2deg);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+        
+        .btn-rainbow {
+            background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+            background-size: 400%;
+            animation: glowing 20s linear infinite;
+            border: 2px solid white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        @keyframes glowing {
+            0% { background-position: 0 0; }
+            50% { background-position: 400% 0; }
+            100% { background-position: 0 0; }
+        }
+
+        /* --- NUEVAS MONEDAS DE ORO REALISTAS --- */
+        .gold-coin {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at 30% 30%, #fffcdd 0%, #ffd700 25%, #d4af37 60%, #aa6c39 100%);
+            box-shadow:
+                inset 0 0 0 2px rgba(255,255,255,0.4),
+                inset 3px 5px 10px rgba(255,255,255,0.6),
+                inset -4px -6px 15px rgba(0,0,0,0.5),
+                0 6px 12px rgba(0,0,0,0.4),
+                0 0 10px rgba(212, 175, 55, 0.5);
+            position: relative;
+            transform-style: preserve-3d;
+            animation: coinFloatAnim 3s infinite ease-in-out alternate;
+        }
+        .gold-coin::after {
+            content: ''; position: absolute;
+            inset: 12%; border-radius: 50%;
+            border: 2px solid rgba(212, 175, 55, 0.8);
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.15), 0 0 3px rgba(255,255,255,0.5);
+        }
+        @keyframes coinFloatAnim {
+            0% { transform: translateY(0) scale(1) rotateY(0deg); filter: brightness(1); }
+            100% { transform: translateY(-5px) scale(1.02) rotateY(15deg); filter: brightness(1.15); }
+        }
+
+        /* --- NUEVA PANTALLA DE CARGA (LUPA Y EXCLAMACIÓN) --- */
+        .magnifying-glass {
+            position: relative;
+            width: 80px; height: 80px;
+            border: 8px solid #234a9a;
+            border-radius: 50%;
+            border-bottom-color: #e60565; 
+            border-right-color: #fdd623;
+            animation: scanAnim 2s infinite ease-in-out;
+            box-shadow: 0 0 20px rgba(35, 74, 154, 0.3), inset 0 0 20px rgba(230, 5, 101, 0.2);
+            background: rgba(35, 74, 154, 0.05);
+            backdrop-filter: blur(4px);
+            z-index: 10;
+        }
+        .magnifying-glass::after {
+            content: ''; position: absolute;
+            width: 45px; height: 14px;
+            background: linear-gradient(90deg, #e60565, #ff0a70);
+            border-radius: 7px;
+            bottom: -22px; right: -28px;
+            transform: rotate(45deg);
+            box-shadow: 0 0 10px rgba(230, 5, 101, 0.6);
+        }
+        @keyframes scanAnim {
+            0% { transform: translate(-40px, -20px) rotate(-10deg) scale(1); }
+            50% { transform: translate(40px, 20px) rotate(10deg) scale(1.2); }
+            100% { transform: translate(-40px, -20px) rotate(-10deg) scale(1); }
+        }
+
+        .exclamation-mark {
+            font-size: 140px;
+            font-weight: 900;
+            color: #fdd623;
+            text-shadow: 0 0 30px rgba(253, 214, 35, 0.8), 0 0 60px rgba(230, 5, 101, 0.8);
+            animation: popExclamation 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            font-family: 'Fredoka', sans-serif;
+            z-index: 20;
+        }
+        @keyframes popExclamation {
+            0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(10deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        /* --- NUEVO EFECTO DE INSTRUCCIONES --- */
+        .instruction-scene-full { perspective: 2000px; width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .inst-drop-anim {
+            width: 100%; height: 100%; position: relative;
+            transform-origin: top center;
+            animation: dropElastic 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+        @keyframes dropElastic {
+            0% { transform: translateY(-100vh) rotate(-15deg) scale(0.6); opacity: 0; }
+            100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+        }
+        .inst-face-full { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; }
+        .inst-img-full { width: auto; height: auto; max-width: 100%; max-height: 90vh; object-fit: contain; filter: drop-shadow(0 20px 50px rgba(0,0,0,0.5)); }
+
+        /* --- NUEVA PANTALLA DE VICTORIA (GLORIOUS) --- */
+        .win-glorious {
+            position: fixed; inset: 0;
+            background: radial-gradient(circle, rgba(255,247,194,0.95) 0%, rgba(255,193,7,0.95) 50%, rgba(211,84,0,0.95) 100%);
+            backdrop-filter: blur(15px); z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            animation: winFadeInGlorious 0.5s ease-out, screenShake 0.5s ease-in-out;
+            overflow: hidden;
+        }
+        @keyframes winFadeInGlorious { from { opacity: 0; filter: brightness(3); } to { opacity: 1; filter: brightness(1); } }
+        @keyframes screenShake {
+            0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-3px, -2px) rotate(-1deg); } 20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(3px, 2px) rotate(0deg); } 40% { transform: translate(1px, -1px) rotate(1deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); } 60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(3px, 1px) rotate(-1deg); } 80% { transform: translate(-1px, -1px) rotate(1deg); } 90% { transform: translate(1px, 2px) rotate(0deg); } 100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+        .win-title-container { position: relative; z-index: 20; text-align: center; }
+        
+        .text-3d-win {
+            font-size: 20vw; line-height: 0.9; font-weight: 900; color: #fff; font-family: 'Fredoka', sans-serif;
+            text-shadow:
+                0 2px 0 #f1c40f, 0 4px 0 #f39c12, 0 6px 0 #e67e22, 0 8px 0 #d35400,
+                0 10px 20px rgba(0,0,0,0.5), 0 0 50px rgba(255,255,255,0.8);
+            animation: scaleBounceIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes scaleBounceIn {
+            0% { transform: scale(0) translateY(50px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        /* --- NUEVAS MONEDAS 3D CAYENDO --- */
+        .coin-3d-wrapper {
+            position: absolute; 
+            top: -100px;
+            transform-style: preserve-3d;
+            animation: rainCoins3D linear infinite;
+            z-index: 15;
+        }
+        .coin-3d-layer {
+            position: absolute;
+            width: 100%; height: 100%;
+            border-radius: 50%;
+        }
+        .coin-3d-layer.face {
+            background: radial-gradient(ellipse at 30% 30%, #fffcdd 0%, #ffd700 25%, #d4af37 60%, #aa6c39 100%);
+            box-shadow: inset -2px -2px 5px rgba(0,0,0,0.5), inset 2px 2px 5px rgba(255,255,255,0.6);
+            border: 1px solid rgba(212, 175, 55, 0.8);
+        }
+        .coin-3d-layer.edge {
+            background: #b87333;
+            border: 1px solid #8c5522;
+        }
+        @keyframes rainCoins3D {
+            0% { transform: translateY(0vh) rotateX(0deg) rotateY(0deg) rotateZ(0deg); opacity: 1; }
+            100% { transform: translateY(120vh) rotateX(1080deg) rotateY(720deg) rotateZ(360deg); opacity: 0; }
+        }
+        .win-rays-gold {
+            position: absolute; width: 200vw; height: 200vw;
+            background: conic-gradient(from 0deg, rgba(255,255,255,0.2) 0deg, transparent 20deg, rgba(255,255,255,0.2) 40deg, transparent 60deg, rgba(255,255,255,0.2) 80deg, transparent 100deg);
+            opacity: 0.8; animation: spinRays 15s linear infinite; z-index: 0;
+        }
+        @keyframes spinRays { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* --- NUEVO EFECTO DE BARAJEADO ESPIRAL (SHUFFLE) --- */
+        .shuffle-overlay {
+            position: fixed; inset: 0; z-index: 99999;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(5px);
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; pointer-events: none;
+        }
+        .shuffle-card {
+            position: absolute; width: 100px; height: 140px;
+            left: 50%; top: 50%;
+            margin-left: -50px; margin-top: -70px;
+            background-image: url('https://images4.imagebam.com/b1/fb/b1/ME1ALU5A_o.png');
+            background-size: cover; background-position: center;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            border: 2px solid rgba(255,255,255,0.5);
+            animation: spiralShuffle 2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes spiralShuffle {
+            0% { transform: translate(0, 0) scale(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+            50% { transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(var(--rot)); opacity: 1; }
+            100% { transform: translate(0, 0) scale(0.2) rotate(720deg); opacity: 0; }
+        }
+
+        /* --- NUEVO EFECTO AL SACAR CARTA (SCANLINE Y ONDA EXPANSIVA) --- */
+        .cyber-scanline {
+            position: absolute; inset: 0; z-index: 50;
+            background: linear-gradient(to bottom, transparent, rgba(230, 5, 101, 0.8) 50%, transparent);
+            background-size: 100% 20%;
+            background-repeat: no-repeat;
+            animation: scanDown 0.6s ease-in-out forwards;
+            pointer-events: none;
+            border-radius: inherit;
+        }
+        @keyframes scanDown {
+            0% { background-position: 0 -100%; opacity: 1; }
+            100% { background-position: 0 600%; opacity: 0; }
+        }
+        
+        .energy-ripple {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 100%; height: 100%; border-radius: inherit;
+            border: 4px solid #fdd623;
+            animation: rippleOut 0.5s ease-out forwards;
+            pointer-events: none; z-index: 40;
+        }
+        @keyframes rippleOut {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+
+        /* --- OTROS --- */
+        .spinner-container { perspective: 1500px; cursor: pointer; }
+        .spinner-item { position: relative; width: 100%; transform-style: preserve-3d; transition: transform 0.6s; }
+        .spinner-container:hover .spinner-item { transform: rotateY(180deg) scale(1.05); }
+        .spinner-front { backface-visibility: hidden; width: 100%; display: block; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3)); }
+        .spinner-back { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotateY(180deg); backface-visibility: hidden; display: flex; align-items: center; justify-content: center; }
+        .card-container-3d { perspective: 2000px; }
+        .card-flipper { transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1); transform-style: preserve-3d; width: 100%; height: 100%; }
+        .flipped { transform: rotateY(1980deg); }
+        .card-face-pop { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; justify-content: center; align-items: center; }
+        .card-img-pop { width: auto; height: auto; max-width: 90vw; max-height: 70vh; filter: drop-shadow(0 30px 60px rgba(0,0,0,0.5)); border-radius: 20px; }
+        .card-front-pop { transform: rotateY(180deg); }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #e60565; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c50456; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        /* --- ASSETS --- */
+        const ASSETS = {
+            menuLogo: "https://images4.imagebam.com/ff/37/63/ME1ALRHE_o.png",
+            cardBack: "https://images4.imagebam.com/b1/fb/b1/ME1ALU5A_o.png",
+            instructions: "https://images4.imagebam.com/be/db/81/ME1BQS4E_o.png",
+            boardBack: "https://images4.imagebam.com/b1/fb/b1/ME1ALU5A_o.png",
+            partners: "https://iili.io/BFspRuR.png"
+        };
+
+        const CARDS_DB = [
+            { id: 1, title: "La Startup", img: "https://images4.imagebam.com/f7/0b/e0/ME1BJ1UQ_o.png" },
+            { id: 2, title: "El Inversor", img: "https://images4.imagebam.com/b4/57/b0/ME1BJ1UP_o.png" },
+            { id: 3, title: "El Unicornio", img: "https://images4.imagebam.com/fb/0f/4a/ME1BJ1UO_o.png" },
+            { id: 4, title: "La App", img: "https://images4.imagebam.com/3b/91/5c/ME1BJ1UN_o.png" },
+            { id: 5, title: "EMAIL MKT", img: "https://images4.imagebam.com/28/ff/0f/ME1BJ1UM_o.png" },
+            { id: 6, title: "El MVP", img: "https://images4.imagebam.com/b1/1a/f4/ME1BJ1UL_o.png" },
+            { id: 7, title: "El Networking", img: "https://images4.imagebam.com/64/0d/52/ME1BJ1UK_o.png" },
+            { id: 8, title: "El Mentor", img: "https://images4.imagebam.com/8b/11/5a/ME1BJ1UJ_o.png" },
+            { id: 9, title: "El Cofundador", img: "https://images4.imagebam.com/75/57/d7/ME1BJ1UI_o.png" },
+            { id: 10, title: "La Quiebra", img: "https://images4.imagebam.com/74/9b/84/ME1BJ1UH_o.png" },
+            { id: 11, title: "El Emprendedor", img: "https://images4.imagebam.com/2a/52/36/ME1BJ1Z3_o.png" },
+            { id: 12, title: "La Oficina", img: "https://images4.imagebam.com/00/1c/d8/ME1BJ1Z2_o.png" },
+            { id: 13, title: "El Pitch", img: "https://images4.imagebam.com/0d/37/c8/ME1BJ1Z1_o.png" },
+            { id: 14, title: "Autoestima", img: "https://images4.imagebam.com/b2/b7/9a/ME1BJ1Z0_o.png" },
+            { id: 15, title: "El Burnout", img: "https://images4.imagebam.com/ef/09/2d/ME1BJ1YZ_o.png" },
+            { id: 16, title: "El Feedback", img: "https://images4.imagebam.com/0a/29/91/ME1BJ1YY_o.png" },
+            { id: 17, title: "El Crowdfunding", img: "https://images4.imagebam.com/e2/5d/3f/ME1BJ1YX_o.png" },
+            { id: 18, title: "Fraudes", img: "https://images4.imagebam.com/ab/4f/f9/ME1BJ1YV_o.png" },
+            { id: 19, title: "La Métrica", img: "https://images4.imagebam.com/3b/37/3d/ME1BJ1YU_o.png" },
+            { id: 20, title: "El Side Hustle", img: "https://images4.imagebam.com/b7/db/f7/ME1BJ1YT_o.png" },
+            { id: 21, title: "La Patente", img: "https://images4.imagebam.com/14/8d/d5/ME1BJ2C1_o.png" },
+            { id: 22, title: "El Cliente", img: "https://images4.imagebam.com/82/dc/72/ME1BJ2C0_o.png" },
+            { id: 23, title: "Extorsión", img: "https://images4.imagebam.com/b5/ce/0d/ME1BJ2BZ_o.png" },
+            { id: 24, title: "El Hacker", img: "https://images4.imagebam.com/28/4b/c6/ME1BJ2BY_o.png" },
+            { id: 25, title: "El Competidor", img: "https://images4.imagebam.com/2e/5f/19/ME1BJ2BX_o.png" },
+            { id: 26, title: "La Escalabilidad", img: "https://images4.imagebam.com/6a/d3/39/ME1BJ2BW_o.png" },
+            { id: 27, title: "El Prototipo", img: "https://images4.imagebam.com/d9/50/1e/ME1BJ2BV_o.png" },
+            { id: 28, title: "La Disrupción", img: "https://images4.imagebam.com/90/12/5f/ME1BJ2BU_o.png" },
+            { id: 29, title: "El Fracaso", img: "https://images4.imagebam.com/e5/fc/ed/ME1BJ2BS_o.png" },
+            { id: 30, title: "El CEO", img: "https://images4.imagebam.com/41/9e/09/ME1BJ2BR_o.png" },
+            { id: 31, title: "El Pivot", img: "https://images4.imagebam.com/ce/0c/6b/ME1BJ2H7_o.png" },
+            { id: 32, title: "El Feedback Loop", img: "https://images4.imagebam.com/c5/ed/62/ME1BJ2H6_o.png" },
+            { id: 33, title: "El Burn Rate", img: "https://images4.imagebam.com/21/0a/1e/ME1BJ2H5_o.png" },
+            { id: 34, title: "El Venture Capital", img: "https://images4.imagebam.com/1b/19/c9/ME1BJ2H4_o.png" },
+            { id: 35, title: "El Bootstrapping", img: "https://images4.imagebam.com/69/8c/d8/ME1BJ2H3_o.png" },
+            { id: 36, title: "El Lanzamiento", img: "https://images4.imagebam.com/ad/65/f5/ME1BJ2H2_o.png" },
+            { id: 37, title: "La Comunidad", img: "https://images4.imagebam.com/fa/6c/2e/ME1BJ2H1_o.png" },
+            { id: 38, title: "El Deadline", img: "https://images4.imagebam.com/4e/f6/04/ME1BJ2GZ_o.png" },
+            { id: 39, title: "La Tendencia Viral", img: "https://images4.imagebam.com/66/32/0f/ME1BJ2GY_o.png" },
+            { id: 40, title: "El ROI", img: "https://images4.imagebam.com/d5/71/a8/ME1BJ2GX_o.png" },
+            { id: 41, title: "El Cliente VIP", img: "https://images4.imagebam.com/77/50/e0/ME1BJ2SU_o.png" },
+            { id: 42, title: "El Mentor Fake", img: "https://images4.imagebam.com/ea/6e/14/ME1BJ2ST_o.png" },
+            { id: 43, title: "El Plan de Negocios", img: "https://images4.imagebam.com/c2/a9/05/ME1BJ2SS_o.png" },
+            { id: 44, title: "El Evento", img: "https://images4.imagebam.com/b1/c9/3a/ME1BJ2SQ_o.png" },
+            { id: 45, title: "El Impuesto", img: "https://images4.imagebam.com/70/7b/b6/ME1BJ2SP_o.png" },
+            { id: 46, title: "El Contrato", img: "https://images4.imagebam.com/90/1d/93/ME1BJ2SO_o.png" },
+            { id: 47, title: "El Éxito", img: "https://images4.imagebam.com/23/7e/fb/ME1BJ2SN_o.png" },
+            { id: 48, title: "La Tendencia", img: "https://images4.imagebam.com/6f/cb/49/ME1BJ2SM_o.png" },
+            { id: 49, title: "El Balance", img: "https://images4.imagebam.com/c9/66/09/ME1BJ2SL_o.png" },
+            { id: 50, title: "El Equipo", img: "https://images4.imagebam.com/2c/b6/dd/ME1BJ2SK_o.png" },
+            { id: 51, title: "Whatsapp", img: "https://images4.imagebam.com/8f/ba/ec/ME1BJ2ZE_o.png" },
+            { id: 52, title: "La Idea", img: "https://images4.imagebam.com/21/8e/9e/ME1BJ2ZD_o.png" },
+            { id: 53, title: "La Inversión", img: "https://images4.imagebam.com/f4/12/8f/ME1BJ2ZC_o.png" },
+            { id: 54, title: "Facebook", img: "https://images4.imagebam.com/82/bd/89/ME1BJ2ZB_o.png" },
+            { id: 55, title: "El Influencer", img: "https://images4.imagebam.com/ed/17/1a/ME1BJ2ZA_o.png" },
+            { id: 56, title: "La Cultura", img: "https://images4.imagebam.com/f8/7b/c3/ME1BJ2Z9_o.png" },
+            { id: 57, title: "El Marketing", img: "https://images4.imagebam.com/2f/9d/ed/ME1BJ2Z8_o.png" },
+            { id: 58, title: "La Burocracia", img: "https://images4.imagebam.com/85/1c/02/ME1BJ2Z7_o.png" },
+            { id: 59, title: "El Freelancer", img: "https://images4.imagebam.com/92/af/f8/ME1BJ2Z6_o.png" },
+            { id: 60, title: "El Coworking", img: "https://images4.imagebam.com/6c/19/6d/ME1BJ2Z5_o.png" },
+            { id: 61, title: "Comodín", img: "https://images4.imagebam.com/c4/4d/a8/ME1BJ2Z4_o.png" },
+            { id: 62, title: "Comodín", img: "https://images4.imagebam.com/59/49/03/ME1BJ2Z3_o.png" }
+        ];
+
+        const BOARDS_DB = [
+            { id: 1, img: "https://images4.imagebam.com/0f/0e/46/ME1BJ36T_o.png", cards: [11, 30, 55, 33, 49, 32, 28, 12, 46, 20, 59, 16, 25, 51, 6, 60] },
+            { id: 2, img: "https://images4.imagebam.com/a8/be/8f/ME1BJ36S_o.png", cards: [58, 24, 56, 45, 13, 19, 4, 23, 31, 41, 10, 48, 2, 52, 47, 18] },
+            { id: 3, img: "https://images4.imagebam.com/b9/0e/67/ME1BJ36R_o.png", cards: [3, 40, 44, 27, 12, 31, 54, 42, 48, 38, 2, 26, 34, 43, 14, 45] },
+            { id: 4, img: "https://images4.imagebam.com/89/c1/1a/ME1BJ36Q_o.png", cards: [15, 8, 50, 55, 39, 22, 13, 5, 14, 35, 57, 29, 1, 24, 38, 36] },
+            { id: 5, img: "https://images4.imagebam.com/b3/15/f5/ME1BJ36P_o.png", cards: [7, 9, 1, 30, 37, 19, 23, 28, 55, 44, 8, 26, 53, 18, 25, 60] },
+            { id: 6, img: "https://images4.imagebam.com/e4/81/08/ME1BJ36O_o.png", cards: [29, 17, 37, 32, 21, 51, 48, 43, 33, 57, 3, 59, 52, 49, 47, 16] },
+            { id: 7, img: "https://images4.imagebam.com/9d/fa/42/ME1BJ36N_o.png", cards: [11, 6, 9, 20, 7, 4, 15, 27, 22, 53, 31, 5, 13, 34, 21, 42] },
+            { id: 8, img: "https://images4.imagebam.com/f5/5c/95/ME1BJ36M_o.png", cards: [44, 40, 58, 56, 17, 20, 54, 45, 35, 41, 26, 36, 50, 39, 10, 46] }
+        ];
+
+        /* --- SINTETIZADOR DE AUDIO FUTURISTA --- */
+        class AudioSynth {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.initialized = false;
+            }
+
+            init() {
+                if (this.initialized) return;
+                try {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                    this.initialized = true;
+                    this.playTone(0, 0.1, 'sine'); 
+                } catch (e) {
+                    console.error("Web Audio API no soportado");
+                }
+            }
+
+            playTone(freq, duration, type = 'sine', vol = 1.0) {
+                if (this.muted || !this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            }
+
+            playClick() { 
+                this.playTone(1200, 0.05, 'sine', 0.5); 
+                setTimeout(() => this.playTone(1800, 0.05, 'sine', 0.3), 50);
+            }
+            
+            playPop() { 
+                this.playTone(2000, 0.1, 'sine', 0.8); 
+                setTimeout(() => this.playTone(3000, 0.15, 'sine', 0.4), 50);
+            }
+            
+            playWin() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                [440, 554.37, 659.25, 880, 1108.73].forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.5, now + i * 0.15);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.15 + 0.6);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.15);
+                    osc.stop(now + i * 0.15 + 0.6);
+                });
+            }
+
+            playExplosion() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 1);
+                gain.gain.setValueAtTime(0.8, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 1);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 1);
+            }
+        }
+
+        const audioSynth = new AudioSynth();
+
+        const playSound = (type) => {
+            if (!audioSynth.initialized) audioSynth.init();
+            
+            switch(type) {
+                case 'click': audioSynth.playClick(); break;
+                case 'pop': audioSynth.playPop(); break;
+                case 'win': audioSynth.playWin(); break;
+                case 'explode': audioSynth.playExplosion(); break;
+                case 'draw': 
+                    audioSynth.playTone(1500, 0.15, 'triangle', 0.6); 
+                    setTimeout(() => audioSynth.playTone(1000, 0.2, 'sine', 0.4), 100); 
+                    break;
+            }
+        };
+
+        const AmbientMusic = ({ visible }) => {
+            const [muted, setMuted] = React.useState(false);
+            const audioRef = React.useRef(null);
+
+            React.useEffect(() => {
+                const startAudio = () => {
+                    audioSynth.init();
+                    if(audioRef.current && !muted) {
+                        audioRef.current.volume = 0.5;
+                        audioRef.current.play().catch(e => console.log("Esperando interacción..."));
+                    }
+                };
+
+                startAudio();
+                document.addEventListener('click', startAudio, { once: true });
+                document.addEventListener('touchstart', startAudio, { once: true });
+                
+                return () => {
+                    document.removeEventListener('click', startAudio);
+                    document.removeEventListener('touchstart', startAudio);
+                };
+            }, [muted]);
+
+            React.useEffect(() => {
+                if(audioRef.current) {
+                    if(muted) audioRef.current.pause();
+                    else audioRef.current.play().catch(e => {});
+                }
+                audioSynth.muted = muted;
+            }, [muted]);
+
+            return (
+                <div className="fixed top-4 right-4 z-[100]">
+                    <audio ref={audioRef} loop src="https://image2url.com/r2/default/audio/1774948440329-d03a33ce-c668-4a25-a6c8-3decbd536a4e.mp3" />
+                    {visible && (
+                        <button onClick={() => setMuted(!muted)} className="btn-ripple bg-white/90 backdrop-blur-md p-3 rounded-full shadow-xl border-2 border-gray-100 text-2xl hover:scale-110 transition-transform active:scale-95 animate-[pulse_3s_infinite]">
+                            {muted ? "🔇" : "🎵"}
+                        </button>
+                    )}
+                </div>
+            );
+        };
+
+        /* --- COMPONENTES VISUALES --- */
+
+        const SHAPES = [
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>,
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 12l10 10 10-10L12 2z"/></svg>,
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 11h-6V5h-2v6H5v2h6v6h2v-6h6v-2z"/></svg>,
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5L12 0z"/></svg>
+        ];
+
+        const MenuBackground = () => {
+            const particles = React.useMemo(() => Array.from({length: 25}).map((_, i) => ({
+                left: Math.random() * 100 + '%',
+                dur: Math.random() * 15 + 10 + 's',
+                delay: Math.random() * -15 + 's',
+                color: ['#00d4ff', '#e60565', '#fdd623', '#00ffaa'][Math.floor(Math.random()*4)],
+                size: Math.random() * 20 + 10 + 'px',
+                shapeIdx: Math.floor(Math.random() * SHAPES.length)
+            })), []);
+
+            return (
+                <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 bg-white">
+                    <div className="pattern-layer">
+                        <div className="bg-pattern-official"></div>
+                        <div className="pattern-tint"></div>
+                    </div>
+                    {particles.map((p, i) => (
+                        <div key={i} className="particle-complex" style={{
+                            left: p.left, animationDuration: p.dur, animationDelay: p.delay,
+                            color: p.color, width: p.size, height: p.size
+                        }}>
+                            {SHAPES[p.shapeIdx]}
+                        </div>
+                    ))}
+                </div>
+            );
+        };
+
+        const Explosion = () => (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-white overflow-hidden animate-[fadeOut_0.5s_1s_forwards]">
+                <div className="magic-burst"></div>
+            </div>
+        );
+
+        const ShuffleOverlay = () => {
+            const cards = React.useMemo(() => Array.from({length: 60}).map((_, i) => ({
+                rot: (i * 20) + 'deg',
+                tx: (Math.cos(i * 0.5) * (300 + Math.random() * 500)) + 'px',
+                ty: (Math.sin(i * 0.5) * (300 + Math.random() * 500)) + 'px',
+                delay: Math.random() * 0.2 + 's' 
+            })), []);
+
+            return (
+                <div className="shuffle-overlay">
+                    <div className="relative w-full h-full">
+                        {cards.map((c, i) => (
+                            <div key={i} className="shuffle-card" style={{
+                                '--tx': c.tx, '--ty': c.ty, '--rot': c.rot,
+                                animationDelay: c.delay
+                            }} />
+                        ))}
+                    </div>
+                    <div className="absolute text-white text-5xl font-black font-display tracking-widest drop-shadow-[0_5px_5px_rgba(0,0,0,0.8)] animate-pulse z-50 text-center w-full" style={{top: '50%', transform: 'translateY(-50%)'}}>
+                        BARAJANDO...
+                    </div>
+                </div>
+            );
+        };
+
+        /* --- MONEDAS DE ORO REALISTAS 100% CIRCULARES --- */
+        const GoldCoin = ({ className = "" }) => {
+            return (
+                <div className={`w-[50%] md:w-[60%] aspect-square absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 ${className} pointer-events-none flex items-center justify-center`}>
+                    <div className="gold-coin w-full h-full rounded-full"></div>
+                </div>
+            );
+        };
+
+        /* --- PANTALLA DE CARGA --- */
+        const LoadingScreen = () => {
+            const [progress, setProgress] = React.useState(0);
+            const [exploded, setExploded] = React.useState(false);
+            const [textIndex, setTextIndex] = React.useState(0);
+            const texts = ["BUSCANDO AMENAZAS...", "ANALIZANDO VULNERABILIDADES...", "ESCANEO EN PROGRESO...", "¡SISTEMA SEGURO!"];
+
+            React.useEffect(() => {
+                const duration = 7000; const interval = 100; const steps = duration / interval; const increment = 100 / steps;
+                const timer = setInterval(() => {
+                    setProgress(old => {
+                        const next = old + increment;
+                        if(next >= 100) {
+                            clearInterval(timer); setTimeout(() => setExploded(true), 1200);
+                            return 100;
+                        }
+                        return next;
+                    });
+                }, interval);
+                const textTimer = setInterval(() => { setTextIndex(prev => (prev + 1) % texts.length); }, 1700);
+                return () => { clearInterval(timer); clearInterval(textTimer); };
+            }, []);
+
+            if (exploded) return <Explosion />;
+
+            return (
+                <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white overflow-hidden">
+                    <MenuBackground />
+                    <div className="relative z-10 flex flex-col items-center w-full max-w-lg px-4">
+                        <div className="relative w-48 h-48 md:w-64 md:h-64 mb-8 flex items-center justify-center">
+                            {progress < 100 ? (
+                                <div className="magnifying-glass"></div>
+                            ) : (
+                                <div className="exclamation-mark">!</div>
+                            )}
+                        </div>
+                        
+                        <h1 className="text-xl md:text-3xl font-black text-[#e60565] font-display tracking-widest text-center animate-pulse drop-shadow-md">
+                            {progress >= 100 ? "¡SISTEMA SEGURO!" : texts[textIndex]}
+                        </h1>
+                        
+                        <div className="w-full max-w-xs h-3 bg-gray-200 rounded-full overflow-hidden mt-6 shadow-inner">
+                             <div className="h-full bg-gradient-to-r from-[#234a9a] to-[#e60565] transition-all duration-100 ease-linear" style={{ width: `${progress}%` }}></div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const GameButton = ({ children, onClick, colorClass, extraClass = "" }) => (
+            <button 
+                onClick={() => { playSound('click'); onClick(); }}
+                className={`btn-ripple relative font-display font-black text-lg md:text-2xl py-4 px-8 md:py-6 md:px-16 rounded-2xl shadow-xl ${colorClass} ${extraClass} w-full md:w-auto`}
+            >
+                {children}
+            </button>
+        );
+
+        /* --- COMPONENTES DE MONEDA 3D --- */
+        const Coin3D = ({ style }) => {
+            return (
+                <div className="coin-3d-wrapper" style={style}>
+                    <div className="coin-3d-layer face front" style={{ transform: 'translateZ(4px)' }}></div>
+                    <div className="coin-3d-layer edge" style={{ transform: 'translateZ(3px)' }}></div>
+                    <div className="coin-3d-layer edge" style={{ transform: 'translateZ(2px)' }}></div>
+                    <div className="coin-3d-layer edge" style={{ transform: 'translateZ(1px)' }}></div>
+                    <div className="coin-3d-layer edge" style={{ transform: 'translateZ(0px)' }}></div>
+                    <div className="coin-3d-layer edge" style={{ transform: 'translateZ(-1px)' }}></div>
+                    <div className="coin-3d-layer edge" style={{ transform: 'translateZ(-2px)' }}></div>
+                    <div className="coin-3d-layer edge" style={{ transform: 'translateZ(-3px)' }}></div>
+                    <div className="coin-3d-layer face back" style={{ transform: 'translateZ(-4px) rotateY(180deg)' }}></div>
+                </div>
+            );
+        };
+
+        /* --- PANTALLA DE REGISTRO --- */
+        const RegistrationScreen = ({ onRegister }) => {
+            const [formData, setFormData] = React.useState({ nombre: '', correo: '', ciudad: '', telefono: '', organismo: '' });
+            const [submitting, setSubmitting] = React.useState(false);
+
+            const handleChange = (e) => {
+                setFormData({ ...formData, [e.target.name]: e.target.value });
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                playSound('click');
+                setSubmitting(true);
+
+                // REEMPLAZAR ESTA URL CON LA URL DEL GOOGLE APPS SCRIPT
+                const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxuxNFgOwITSBMi-Ubk87UMSIPFFyYtK_-HmbWuGPQH2mlrvtscwAxzEIhv1kD62RDXpA/exec'; 
+
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                }).catch(err => console.error("Error de red silencioso:", err));
+
+                setTimeout(() => {
+                    localStorage.setItem('isRegistered', 'true');
+                    playSound('win');
+                    onRegister();
+                }, 1000);
+            };
+
+            return (
+                <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                    <MenuBackground />
+                    
+                    {/* Contenedor principal estilo Videojuego / Tarjeta Lúdica */}
+                    <div className="z-10 w-full max-w-lg bg-white p-6 md:p-10 rounded-[3rem] shadow-[10px_12px_0px_#234a9a] border-8 border-[#e60565] relative my-8 max-h-[90vh] overflow-y-auto transform transition-transform hover:scale-[1.01]">
+
+                        <h2 className="text-4xl md:text-5xl font-black text-[#234a9a] font-display text-center mb-2 drop-shadow-sm tracking-wider">¡HOLA!</h2>
+                        <p className="text-center text-[#e60565] mb-8 font-black text-lg md:text-xl">Regístrate para jugar</p>
+                        
+                        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                            <div>
+                                <label className="block text-xs md:text-sm font-black text-gray-500 mb-2 ml-3 uppercase tracking-widest">Tu Nombre *</label>
+                                <input required type="text" name="nombre" value={formData.nombre} onChange={handleChange} className="w-full p-4 rounded-2xl border-4 border-gray-200 focus:border-[#fdd623] focus:bg-[#fffbea] outline-none transition-all font-bold text-gray-800 bg-gray-50 text-lg shadow-inner placeholder-gray-300" placeholder="Ej. Juan Pérez" />
+                            </div>
+                            
+                            <div>
+                                <label className="block text-xs md:text-sm font-black text-gray-500 mb-2 ml-3 uppercase tracking-widest">Tu Correo *</label>
+                                <input required type="email" name="correo" value={formData.correo} onChange={handleChange} className="w-full p-4 rounded-2xl border-4 border-gray-200 focus:border-[#fdd623] focus:bg-[#fffbea] outline-none transition-all font-bold text-gray-800 bg-gray-50 text-lg shadow-inner placeholder-gray-300" placeholder="correo@ejemplo.com" />
+                            </div>
+                            
+                            <div>
+                                <label className="block text-xs md:text-sm font-black text-gray-500 mb-2 ml-3 uppercase tracking-widest">Tu Ciudad *</label>
+                                <input required type="text" name="ciudad" value={formData.ciudad} onChange={handleChange} className="w-full p-4 rounded-2xl border-4 border-gray-200 focus:border-[#fdd623] focus:bg-[#fffbea] outline-none transition-all font-bold text-gray-800 bg-gray-50 text-lg shadow-inner placeholder-gray-300" placeholder="Ej. Ciudad de México" />
+                            </div>
+                            
+                            <div>
+                                <label className="block text-xs md:text-sm font-black text-gray-400 mb-2 ml-3 uppercase tracking-widest">Teléfono (Opcional)</label>
+                                <input type="tel" name="telefono" value={formData.telefono} onChange={handleChange} className="w-full p-4 rounded-2xl border-4 border-gray-200 focus:border-[#00d4ff] focus:bg-[#e6faff] outline-none transition-all font-bold text-gray-800 bg-gray-50 text-lg shadow-inner placeholder-gray-300" placeholder="555-555-5555" />
+                            </div>
+                            
+                            <div>
+                                <label className="block text-xs md:text-sm font-black text-gray-400 mb-2 ml-3 uppercase tracking-widest">Organización (Opcional)</label>
+                                <input type="text" name="organismo" value={formData.organismo} onChange={handleChange} className="w-full p-4 rounded-2xl border-4 border-gray-200 focus:border-[#00d4ff] focus:bg-[#e6faff] outline-none transition-all font-bold text-gray-800 bg-gray-50 text-lg shadow-inner placeholder-gray-300" placeholder="Escuela o Empresa" />
+                            </div>
+
+                            {/* Botón con efecto 3D estilo consola */}
+                            <button 
+                                type="submit" 
+                                disabled={submitting}
+                                className={`mt-6 font-display font-black text-xl md:text-2xl py-4 rounded-2xl text-white transition-all tracking-wider uppercase border-4 border-white ${
+                                    submitting 
+                                    ? 'bg-gray-400 shadow-[0_8px_0_#9ca3af] cursor-not-allowed' 
+                                    : 'bg-[#e60565] shadow-[0_8px_0_#c50456] hover:bg-[#ff0a70] hover:-translate-y-1 hover:shadow-[0_10px_0_#c50456] active:translate-y-2 active:shadow-[0_0px_0_#c50456]'
+                                }`}
+                            >
+                                {submitting ? 'ENVIANDO...' : '¡A JUGAR!'}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        /* --- PANTALLAS --- */
+        const MainMenu = ({ onCantor, onJugador, onViewInstructions }) => {
+            return (
+                <div className="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden bg-white animate-[winFadeInGlorious_0.4s_ease-out]">
+                    <MenuBackground />
+                    <div className="z-10 flex flex-col items-center w-full max-w-4xl px-4">
+                        <div className="mb-6 w-full max-w-[300px] md:max-w-[500px]"><img src={ASSETS.menuLogo} alt="Logo Look Out" className="w-full h-auto logo-clean" /></div>
+                        
+                        <div className="flex flex-row items-center justify-center mb-8 md:mb-12 w-full px-2">
+                            <img src={ASSETS.partners} alt="Partners" className="h-5 sm:h-6 md:h-8 w-auto max-w-[40vw] img-black object-contain shrink" />
+                        </div>
+
+                        <div className="flex flex-col w-full max-w-sm md:max-w-md space-y-4 md:space-y-6">
+                            <GameButton onClick={onViewInstructions} colorClass="bg-[#fdd623] text-black shadow-yellow-500/30">📜 INSTRUCCIONES</GameButton>
+                            <GameButton onClick={onCantor} colorClass="bg-[#e60565] text-white shadow-pink-600/30">🎤 ROL CANTOR</GameButton>
+                            <GameButton onClick={onJugador} colorClass="bg-[#234a9a] text-white shadow-blue-600/30">🎲 ROL JUGADOR</GameButton>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const CantorScreen = ({ onBack }) => {
+            const [deck, setDeck] = React.useState([]);
+            const [history, setHistory] = React.useState([]); 
+            const [currentCard, setCurrentCard] = React.useState(null);
+            const [isFlipped, setIsFlipped] = React.useState(false);
+            const [showModal, setShowModal] = React.useState(false);
+            const [showHistoryModal, setShowHistoryModal] = React.useState(false); 
+            const [deckEffect, setDeckEffect] = React.useState(false);
+            const [isShufflingReset, setIsShufflingReset] = React.useState(false);
+
+            const shuffleArray = (array) => {
+                let currentIndex = array.length, randomIndex;
+                while (currentIndex != 0) {
+                    randomIndex = Math.floor(Math.random() * currentIndex);
+                    currentIndex--;
+                    [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+                }
+                return array;
+            };
+
+            const initDeck = () => {
+                const shuffled = shuffleArray([...CARDS_DB]);
+                setDeck(shuffled);
+                setHistory([]);
+                setCurrentCard(null);
+            };
+
+            React.useEffect(() => { initDeck(); }, []);
+
+            const drawCard = () => {
+                if (deck.length === 0) return alert("¡Se acabaron las cartas! Dale a reiniciar.");
+                playSound('draw');
+                setDeckEffect(true);
+                setTimeout(() => setDeckEffect(false), 800); 
+
+                const nextCard = deck[deck.length - 1];
+                setDeck(prev => prev.slice(0, -1));
+                setHistory(prev => [...prev, nextCard]); 
+                setCurrentCard(nextCard);
+                setIsFlipped(false);
+                setShowModal(true);
+                setTimeout(() => setIsFlipped(true), 300);
+            };
+
+            const handleRainbowReset = () => {
+                playSound('explode');
+                setIsShufflingReset(true); 
+                setTimeout(() => {
+                    initDeck(); 
+                    setIsShufflingReset(false); 
+                }, 2000); 
+            };
+
+            const lastCard = history.length > 0 ? history[history.length - 1] : null;
+
+            return (
+                <div className="min-h-screen flex flex-col relative overflow-hidden bg-white animate-[winFadeInGlorious_0.4s_ease-out]">
+                    <MenuBackground />
+                    {isShufflingReset && <ShuffleOverlay />}
+                    
+                    <header className="bg-white/90 backdrop-blur-md p-3 md:p-4 flex flex-wrap gap-2 justify-between items-center z-20 shadow-lg">
+                        <button onClick={() => { playSound('click'); onBack(); }} className="btn-ripple bg-gray-100 hover:bg-[#e60565] text-gray-700 hover:text-white px-4 py-2 md:px-6 md:py-2 rounded-full font-black transition-all shadow-md text-sm md:text-base">SALIR</button>
+                        <div className="font-display font-black text-xl md:text-3xl text-[#e60565] order-first md:order-none w-full md:w-auto text-center mb-2 md:mb-0">ROL CANTOR</div>
+                        
+                        <button onClick={handleRainbowReset} className="btn-ripple btn-rainbow text-white px-4 py-2 md:px-6 md:py-2 rounded-full font-black shadow-xl hover:scale-105 transition text-xs md:text-base tracking-widest uppercase">
+                            REINICIAR
+                        </button>
+                    </header>
+
+                    <main className="flex-grow flex flex-col items-center justify-center p-4 md:p-6 relative z-10">
+                        <div className={`relative group cursor-pointer ${deckEffect ? 'deck-active' : ''}`} onClick={drawCard}>
+                            {/* NUEVO EFECTO DE SCAN Y ONDA */}
+                            {deckEffect && (
+                                <>
+                                    <div className="cyber-scanline"></div>
+                                    <div className="energy-ripple"></div>
+                                </>
+                            )}
+                            
+                            <div className="absolute inset-0 bg-[#234a9a] rounded-3xl shadow-lg border border-white/20 transform translate-y-2 md:translate-y-3"></div>
+                            <div className="absolute inset-0 bg-[#234a9a] rounded-3xl shadow-lg border border-white/20 transform translate-y-4 md:translate-y-6"></div>
+                            
+                            <div className="relative w-[70vw] max-w-[280px] aspect-[2/3] md:w-72 md:h-[450px] rounded-3xl overflow-hidden shadow-2xl transform transition-all duration-300 group-active:scale-95 bg-[#1e293b]">
+                                <img src={ASSETS.cardBack} className="w-full h-full object-cover img-hd" />
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                    <div className="bg-white/90 backdrop-blur-md px-4 py-2 md:px-8 md:py-4 rounded-full shadow-2xl animate-pulse whitespace-nowrap">
+                                        <span className="font-black text-lg md:text-2xl text-[#e60565]">SACAR CARTA</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p className="mt-6 md:mt-8 text-lg md:text-xl font-bold text-gray-600 bg-white px-6 py-2 rounded-full shadow-lg border border-gray-100">
+                            Restantes: <span className="text-[#e60565]">{deck.length}</span>
+                        </p>
+
+                        <div 
+                            className="absolute right-4 top-1/2 transform -translate-y-1/2 cursor-pointer group z-20 hidden md:block btn-ripple rounded-xl"
+                            onClick={() => { playSound('click'); setShowHistoryModal(true); }}
+                        >
+                            <div className="relative w-24 h-36 bg-white rounded-xl shadow-2xl overflow-hidden transition-transform group-hover:scale-110 rotate-3 border-2 border-gray-100">
+                                {lastCard ? (
+                                    <img src={lastCard.img} className="w-full h-full object-cover" />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center bg-gray-100 text-gray-400 font-bold text-xs text-center p-1">VACÍO</div>
+                                )}
+                                <div className="absolute bottom-0 left-0 right-0 bg-black/60 backdrop-blur-sm text-white text-[10px] font-bold text-center py-1">HISTORIAL</div>
+                            </div>
+                            <div className="absolute -top-3 -right-3 bg-red-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-black border-2 border-white shadow-md">{history.length}</div>
+                        </div>
+                        
+                        <button 
+                             onClick={() => { playSound('click'); setShowHistoryModal(true); }}
+                             className="btn-ripple md:hidden fixed bottom-6 right-6 bg-[#234a9a] text-white p-4 rounded-full shadow-2xl border-4 border-white z-50 flex items-center justify-center"
+                        >
+                            🕒 <span className="ml-1 font-bold">{history.length}</span>
+                        </button>
+                    </main>
+
+                    {showModal && currentCard && (
+                        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 backdrop-blur-xl animate-[fadeIn_0.3s] p-4">
+                            <div className="card-container-3d w-full h-full flex justify-center items-center cursor-pointer" onClick={() => setIsFlipped(!isFlipped)}>
+                                <div className={`card-flipper relative w-auto h-auto ${isFlipped ? 'flipped' : ''}`}>
+                                    <div className="card-face-pop card-back-pop"></div>
+                                    <div className="card-face-pop card-front-pop"><img src={currentCard.img} className="card-img-pop img-hd" /></div>
+                                    <div className="card-face-pop" style={{backfaceVisibility:'hidden', transform:'rotateY(0deg)', background:'#234a9a', borderRadius:'20px'}}><img src={ASSETS.cardBack} className="card-img-pop img-hd" /></div>
+                                </div>
+                            </div>
+                            <div style={{position:'absolute', bottom:'10%'}}>
+                                <GameButton onClick={() => { playSound('click'); setShowModal(false); }} colorClass="bg-gradient-to-r from-[#e60565] to-[#ff0a70] text-white border-2 border-white shadow-pink-500/50">CERRAR</GameButton>
+                            </div>
+                        </div>
+                    )}
+
+                    {showHistoryModal && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-[fadeIn_0.2s]">
+                            <div className="bg-white rounded-3xl w-full max-w-4xl h-[80vh] flex flex-col shadow-2xl overflow-hidden relative border-2 border-gray-100">
+                                <div className="bg-[#234a9a] p-4 flex justify-between items-center text-white shadow-md z-10">
+                                    <h2 className="font-display font-black text-xl md:text-2xl">HISTORIAL ({history.length})</h2>
+                                    <button onClick={() => { playSound('click'); setShowHistoryModal(false); }} className="btn-ripple bg-red-500 hover:bg-red-600 w-10 h-10 rounded-full font-black text-xl flex items-center justify-center transition-colors">✕</button>
+                                </div>
+                                <div className="flex-grow overflow-y-auto p-4 md:p-6 bg-gray-50">
+                                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 md:gap-4">
+                                        {history.slice().reverse().map((card, idx) => (
+                                            <div key={idx} className="bg-white p-2 rounded-xl shadow-md border border-gray-100 flex flex-col items-center animate-[popInTitle_0.3s]">
+                                                <img src={card.img} className="w-full h-auto rounded-lg mb-2 shadow-sm" />
+                                                <span className="text-[10px] md:text-xs font-bold text-gray-500 text-center leading-tight">{card.title}</span>
+                                                <span className="text-[10px] text-gray-400">#{history.length - idx}</span>
+                                            </div>
+                                        ))}
+                                        {history.length === 0 && (<div className="col-span-full text-center py-20 text-gray-400 font-bold text-xl">Aún no ha salido ninguna carta.</div>)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const JugadorChoice = ({ onManual, onRandom, onBack }) => {
+            return (
+                <div className="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden bg-white animate-[winFadeInGlorious_0.4s_ease-out]">
+                    <MenuBackground />
+                    <button onClick={() => { playSound('click'); onBack(); }} className="btn-ripple absolute top-8 left-8 text-[#e60565] font-black text-lg md:text-xl z-20 bg-white/90 shadow-md px-6 py-2 rounded-full backdrop-blur-sm">← VOLVER</button>
+                    
+                    <h2 className="text-3xl md:text-6xl font-black text-[#234a9a] mb-10 md:mb-16 font-display text-center relative z-10 drop-shadow-md mt-16 md:mt-0 bg-white/80 px-10 py-3 rounded-full border border-gray-100">
+                        ¿CÓMO QUIERES JUGAR?
+                    </h2>
+                    
+                    <div className="flex flex-col md:flex-row gap-6 md:gap-10 w-full max-w-5xl justify-center relative z-10 px-4">
+                        <div onClick={() => { playSound('click'); onManual(); }} 
+                             className="relative group cursor-pointer flex-1 w-full rounded-[2rem] p-1 bg-gradient-to-br from-[#fdd623] to-[#ffaa00] shadow-[0_20px_50px_-12px_rgba(253,214,35,0.5)] hover:-translate-y-4 transition-all duration-300">
+                            <div className="bg-white rounded-[1.8rem] h-full p-8 md:p-10 flex flex-col items-center text-center relative overflow-hidden">
+                                <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-white/50 to-transparent z-0"></div>
+                                <div className="text-6xl md:text-8xl mb-6 relative z-10 drop-shadow-xl group-hover:scale-110 transition-transform">👆</div>
+                                <h3 className="text-2xl md:text-4xl font-black text-[#234a9a] font-display mb-3 relative z-10">ELEGIR TABLERO</h3>
+                                <p className="text-base md:text-lg text-gray-600 font-bold relative z-10">Visualiza y escoge tu favorito.</p>
+                            </div>
+                        </div>
+                        
+                        <div onClick={() => { playSound('click'); onRandom(); }} 
+                             className="relative group cursor-pointer flex-1 w-full rounded-[2rem] p-1 bg-gradient-to-br from-[#e60565] to-[#ff0a70] shadow-[0_20px_50px_-12px_rgba(230,5,101,0.5)] hover:-translate-y-4 transition-all duration-300">
+                            <div className="bg-white rounded-[1.8rem] h-full p-8 md:p-10 flex flex-col items-center text-center relative overflow-hidden">
+                                <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-white/50 to-transparent z-0"></div>
+                                <div className="text-6xl md:text-8xl mb-6 relative z-10 drop-shadow-xl group-hover:rotate-12 transition-transform">🎲</div>
+                                <h3 className="text-2xl md:text-4xl font-black text-[#e60565] font-display mb-3 relative z-10">AL AZAR</h3>
+                                <p className="text-base md:text-lg text-gray-600 font-bold relative z-10">¡Que la suerte decida por ti!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const WinScreen = ({ onClose }) => {
+            React.useEffect(() => {
+                let vibTimer;
+                if (navigator.vibrate) {
+                    navigator.vibrate([400, 100]);
+                    vibTimer = setInterval(() => navigator.vibrate([400, 100]), 500);
+                }
+                playSound('win');
+                return () => {
+                    if (vibTimer) clearInterval(vibTimer);
+                    if (navigator.vibrate) navigator.vibrate(0);
+                };
+            }, []);
+
+            return (
+                <div className="win-glorious" onClick={() => { playSound('click'); onClose(); }}>
+                    <div className="absolute top-6 right-6 z-50">
+                        <button onClick={() => { playSound('click'); onClose(); }} className="btn-ripple text-[#e60565] text-4xl md:text-5xl font-black bg-white rounded-full w-12 h-12 md:w-16 md:h-16 flex items-center justify-center shadow-lg hover:scale-110 transition-transform">✕</button>
+                    </div>
+                    <div className="win-rays-gold"></div>
+                    {/* MONEDAS CAYENDO DESDE ARRIBA EN 3D */}
+                    {Array.from({length: 60}).map((_, i) => {
+                        const size = Math.random() * 20 + 25 + 'px';
+                        return (
+                            <Coin3D key={i} style={{
+                                left: Math.random() * 100 + '%',
+                                animationDuration: (Math.random() * 2.5 + 1.5) + 's',
+                                animationDelay: Math.random() * 2 + 's',
+                                width: size,
+                                height: size
+                            }}/>
+                        );
+                    })}
+                    <div className="win-title-container px-4">
+                        <h1 className="text-3d-win">¡OUT!</h1>
+                        <div className="win-subtitle text-3xl md:text-6xl text-white">¡FELICIDADES!</div>
+                    </div>
+                    <div style={{marginTop: '40px', zIndex: 30}}>
+                        <GameButton onClick={() => { playSound('click'); onClose(); }} colorClass="bg-gradient-to-r from-[#fdd623] to-[#ffaa00] text-black shadow-2xl animate-bounce border-4 border-white">¡INCREÍBLE!</GameButton>
+                    </div>
+                </div>
+            );
+        };
+
+        const GameScreen = ({ board, onBack }) => {
+            const [markedCells, setMarkedCells] = React.useState(new Set());
+            const [showWin, setShowWin] = React.useState(false);
+
+            const toggleCell = (index) => {
+                const newMarked = new Set(markedCells);
+                if (newMarked.has(index)) {
+                    newMarked.delete(index);
+                    playSound('pop'); 
+                } else {
+                    newMarked.add(index);
+                    playSound('pop'); 
+                    if (newMarked.size === 16) setShowWin(true);
+                }
+                setMarkedCells(newMarked);
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col relative overflow-hidden bg-white animate-[winFadeInGlorious_0.4s_ease-out]">
+                    <MenuBackground />
+                    <header className="bg-white/90 backdrop-blur-md p-3 md:p-4 flex justify-between items-center z-20 shadow-lg border-b border-gray-100">
+                        <button onClick={() => { playSound('click'); onBack(); }} className="btn-ripple bg-gray-100 hover:bg-[#e60565] text-gray-700 hover:text-white px-4 py-2 md:px-6 md:py-2 rounded-full font-black transition-all shadow-md text-sm md:text-base">SALIR</button>
+                        <div className="font-display font-black text-xl md:text-4xl text-[#234a9a]">TABLERO #{board.id}</div>
+                        <div className="bg-[#fdd623] text-black px-4 py-2 md:px-6 md:py-2 rounded-full font-black shadow-md border-2 border-white text-base md:text-xl">{markedCells.size} / 16</div>
+                    </header>
+
+                    <main className="flex-grow flex flex-col items-center justify-center p-4 md:p-6 overflow-y-auto z-10">
+                        <div className="relative w-full max-w-[95vw] md:max-w-[800px] transition-transform duration-500 shadow-2xl rounded-sm bg-white p-1 md:p-2 border border-gray-200">
+                            <img src={board.img} className="w-full h-auto block select-none img-hd" />
+                            <div className="absolute inset-0 grid grid-cols-4 grid-rows-4 w-[98%] h-[92%] m-auto mt-[8%]">
+                                {board.cards.map((cardId, index) => (
+                                    <div key={index} onClick={() => toggleCell(index)} className="cursor-pointer hover:bg-white/30 transition-colors duration-200 relative">
+                                        {markedCells.has(index) && <GoldCoin className={markedCells.size === 16 ? "bean-exploding" : ""} />}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </main>
+                    {showWin && <WinScreen onClose={() => setShowWin(false)} />}
+                </div>
+            );
+        };
+
+        const BoardSelector = ({ onSelect, onBack }) => {
+            const handleSelect = (board) => {
+                playSound('click');
+                // SIN LAG NI DELAY ARTIFICIAL - SELECCIÓN INSTANTÁNEA
+                onSelect(board);
+            };
+
+            return (
+                <div className="min-h-screen p-4 md:p-8 flex flex-col items-center relative overflow-y-auto bg-white animate-[winFadeInGlorious_0.4s_ease-out]">
+                    <MenuBackground />
+                    <header className="w-full max-w-7xl flex justify-between items-center mb-8 md:mb-16 z-10 sticky top-0 bg-white/90 backdrop-blur-xl p-4 rounded-b-3xl shadow-lg border border-gray-100">
+                        <button onClick={() => { playSound('click'); onBack(); }} className="btn-ripple text-[#e60565] font-black text-base md:text-xl hover:scale-110 transition-transform bg-gray-100 px-6 py-2 rounded-full">← VOLVER</button>
+                        <h2 className="text-2xl md:text-6xl text-[#234a9a] font-display font-black text-center mx-2">ELIGE TU TABLERO</h2>
+                        <div className="w-16 md:w-24 hidden md:block"></div> 
+                    </header>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 max-w-7xl w-full z-10 pb-20 px-4">
+                        {BOARDS_DB.map(board => (
+                            <div key={board.id} onClick={() => handleSelect(board)} className={`spinner-container group`}>
+                                <div className="spinner-item border border-gray-100 rounded-[20px] shadow-xl">
+                                    <div className="spinner-front"><img src={board.img} className="w-full h-auto block img-hd rounded-[20px]" loading="lazy" /></div>
+                                    <div className="spinner-back"><img src={ASSETS.boardBack} className="w-full h-full object-cover img-hd opacity-90 rounded-[20px]" /></div>
+                                </div>
+                                <div className="text-center mt-4 md:mt-8 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <span className="btn-ripple bg-[#e60565] text-white font-black px-6 py-2 md:px-8 md:py-2 rounded-full text-base md:text-xl shadow-lg inline-block">SELECCIONAR</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const Instructions = ({ onPlay }) => {
+            const [closing, setClosing] = React.useState(false);
+            const handlePlay = () => { playSound('click'); setClosing(true); setTimeout(onPlay, 400); };
+            return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/95 backdrop-blur-xl p-0 m-0">
+                    <div className="instruction-scene-full">
+                        <div className={`inst-drop-anim ${closing ? "animate-[zoomOut_0.4s_forwards]" : ""}`}>
+                            <div className="inst-face-full"><img src={ASSETS.instructions} className="inst-img-full img-hd rounded-2xl" /></div>
+                        </div>
+                    </div>
+                    <div style={{position:'absolute', bottom:'5%', zIndex: 100}} className={closing ? "animate-[zoomOut_0.4s_forwards]" : ""}>
+                        <GameButton onClick={handlePlay} colorClass="bg-gradient-to-r from-green-400 to-emerald-500 shadow-green-500/40 text-white border-2 border-white">¡A JUGAR!</GameButton>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [isLoading, setIsLoading] = React.useState(true);
+            const [view, setView] = React.useState('loading');
+            const [selectedBoard, setSelectedBoard] = React.useState(null);
+            const [showInstructions, setShowInstructions] = React.useState(false);
+
+            React.useEffect(() => {
+                const imageUrls = Object.values(ASSETS).concat(BOARDS_DB.map(b => b.img)).concat(CARDS_DB.map(c => c.img));
+                const promises = imageUrls.map(src => new Promise((resolve) => { const img = new Image(); img.src = src; img.onload = resolve; img.onerror = resolve; }));
+                Promise.all(promises).then(() => {});
+                
+                setTimeout(() => {
+                    setIsLoading(false);
+                    // Comprobamos si el usuario ya se ha registrado
+                    const isRegistered = localStorage.getItem('isRegistered');
+                    if (isRegistered) {
+                        setView('menu'); 
+                    } else {
+                        setView('registro');
+                    }
+                }, 8500); 
+            }, []);
+
+            const goBack = () => { setView('menu'); setSelectedBoard(null); };
+            const startCantor = () => { setView('cantor'); setShowInstructions(true); };
+            const startJugadorFlow = () => { setView('jugador-choice'); };
+            const startManualSelect = () => { setView('selector'); };
+            const startRandomBoard = () => { 
+                const randomBoard = BOARDS_DB[Math.floor(Math.random() * BOARDS_DB.length)];
+                setSelectedBoard(randomBoard); 
+                setView('game');
+                setShowInstructions(true);
+            };
+            const handleBoardSelection = (board) => { setSelectedBoard(board); setView('game'); setShowInstructions(true); };
+
+            if (isLoading) return <LoadingScreen />;
+
+            return (
+                <>
+                    <AmbientMusic visible={view === 'menu' || view === 'registro'} />
+                    
+                    {view === 'registro' && <RegistrationScreen onRegister={() => setView('menu')} />}
+                    {view === 'menu' && <MainMenu onCantor={startCantor} onJugador={startJugadorFlow} onViewInstructions={() => setShowInstructions(true)} />}
+                    {view === 'cantor' && <CantorScreen onBack={goBack} />}
+                    {view === 'jugador-choice' && <JugadorChoice onManual={startManualSelect} onRandom={startRandomBoard} onBack={goBack} />}
+                    {view === 'selector' && <BoardSelector onSelect={handleBoardSelection} onBack={() => setView('jugador-choice')} />}
+                    {view === 'game' && selectedBoard && <GameScreen board={selectedBoard} onBack={goBack} />}
+                    {showInstructions && <Instructions onPlay={() => setShowInstructions(false)} />}
+                </>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
